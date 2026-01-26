@@ -63,7 +63,7 @@ if 'stats' not in st.session_state:
         'anomalies': 0,
         'firewall_count': 0,
         'network_count': 0,
-        'ticket_count': 0
+        'tickets_count': 0
     }
 
 # Load Models
@@ -93,11 +93,12 @@ status_placeholder.success("Pipeline: Active")
 st.title("🛡️ Streamlining Enterprise Security: Intelligence Dashboard")
 st.markdown("---")
 
-col1, col2, col3, col4 = st.columns(4)
+col1, col2, col3, col4, col5 = st.columns(5)
 total_metric = col1.metric("Total Logs", st.session_state.stats['total'])
 anomaly_metric = col2.metric("Anomalies Detected", st.session_state.stats['anomalies'], delta=f"{(st.session_state.stats['anomalies']/(st.session_state.stats['total']+1)*100):.1f}%", delta_color="inverse")
 fw_metric = col3.metric("Firewall Events", st.session_state.stats['firewall_count'])
 net_metric = col4.metric("Network Flows", st.session_state.stats['network_count'])
+tkt_metric = col5.metric("System Tickets", st.session_state.stats['tickets_count'])
 
 st.markdown("---")
 
@@ -133,7 +134,7 @@ def consume_kafka():
             st.session_state.stats['total'] += 1
             if dtype == 'firewall': st.session_state.stats['firewall_count'] += 1
             elif dtype == 'network': st.session_state.stats['network_count'] += 1
-            else: st.session_state.stats['ticket_count'] += 1
+            else: st.session_state.stats['tickets_count'] += 1
             
             # ML Prediction
             prediction = {'is_anomaly': False, 'confidence': 0.0}
@@ -215,7 +216,10 @@ if st.button("Start Live Monitoring Session"):
         
         # Update metrics
         total_metric.metric("Total Logs", st.session_state.stats['total'])
-        anomaly_metric.metric("Anomalies Detected", st.session_state.stats['anomalies'])
+        anomaly_metric.metric("Anomalies Detected", st.session_state.stats['anomalies'], delta=f"{(st.session_state.stats['anomalies']/(st.session_state.stats['total']+1)*100):.1f}%", delta_color="inverse")
+        fw_metric.metric("Firewall Events", st.session_state.stats['firewall_count'])
+        net_metric.metric("Network Flows", st.session_state.stats['network_count'])
+        tkt_metric.metric("System Tickets", st.session_state.stats['tickets_count'])
         
         # Update stream
         with log_display.container():
