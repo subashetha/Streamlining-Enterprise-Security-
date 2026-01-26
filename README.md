@@ -115,6 +115,13 @@ python producers/network_traffic.py
 python producers/system_tickets.py
 ```
 
+### 6. Start Visual Dashboard (Killer Demo Feature)
+```bash
+streamlit run dashboard.py
+```
+This will open a professional dashbord in your browser to visualize live streams and ML anomalies.
+
+
 ---
 
 ## 🧠 Machine Learning Details
