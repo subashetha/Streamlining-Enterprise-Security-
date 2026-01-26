@@ -1,0 +1,42 @@
+stages:
+  generate_data:
+    cmd: python dataset_generation/generate_dataset.py --duration 1 --output-dir data/raw
+    deps:
+      - dataset_generation/generate_dataset.py
+    outs:
+      - data/raw
+  
+  split_data:
+    cmd: python dataset_generation/split_data.py --input-dir data/raw --output-dir data/processed
+    deps:
+      - dataset_generation/split_data.py
+      - data/raw
+    outs:
+      - data/processed
+  
+  train_firewall_model:
+    cmd: python ml_models/train_model.py --data-type firewall --train-file data/processed/firewall_logs_train.csv --test-file data/processed/firewall_logs_test.csv --model-dir ml_models/saved_models
+    deps:
+      - ml_models/train_model.py
+      - data/processed/firewall_logs_train.csv
+      - data/processed/firewall_logs_test.csv
+    outs:
+      - ml_models/saved_models/firewall
+  
+  train_network_model:
+    cmd: python ml_models/train_model.py --data-type network --train-file data/processed/network_traffic_train.csv --test-file data/processed/network_traffic_test.csv --model-dir ml_models/saved_models
+    deps:
+      - ml_models/train_model.py
+      - data/processed/network_traffic_train.csv
+      - data/processed/network_traffic_test.csv
+    outs:
+      - ml_models/saved_models/network
+  
+  train_tickets_model:
+    cmd: python ml_models/train_model.py --data-type tickets --train-file data/processed/system_tickets_train.csv --test-file data/processed/system_tickets_test.csv --model-dir ml_models/saved_models
+    deps:
+      - ml_models/train_model.py
+      - data/processed/system_tickets_train.csv
+      - data/processed/system_tickets_test.csv
+    outs:
+      - ml_models/saved_models/tickets

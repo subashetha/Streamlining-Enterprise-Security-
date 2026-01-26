@@ -1,0 +1,6 @@
+Connection refused from 192.168.1.100 on port 22
+Timeout error communicating with 10.0.0.5:8080
+Critical failure: Error 500 received from api-gateway
+Unauthorized access attempt detected from 4.4.4.4 on port 3389 at 2023-10-27T03:00:00
+Normal system operation check passed
+Port 443 open on 172.16.0.1
