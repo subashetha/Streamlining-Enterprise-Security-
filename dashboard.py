@@ -89,29 +89,51 @@ st.sidebar.info("Monitoring live Kafka streams from enterprise infrastructure.")
 status_placeholder = st.sidebar.empty()
 status_placeholder.success("Pipeline: Active")
 
-# Dashboard Layout
+# Dashboard Layout with Tabs for Better Navigation
 st.title("🛡️ Streamlining Enterprise Security: Intelligence Dashboard")
 st.markdown("---")
 
-col1, col2, col3, col4, col5 = st.columns(5)
-total_metric = col1.metric("Total Logs", st.session_state.stats['total'])
-anomaly_metric = col2.metric("Anomalies Detected", st.session_state.stats['anomalies'], delta=f"{(st.session_state.stats['anomalies']/(st.session_state.stats['total']+1)*100):.1f}%", delta_color="inverse")
-fw_metric = col3.metric("Firewall Events", st.session_state.stats['firewall_count'])
-net_metric = col4.metric("Network Flows", st.session_state.stats['network_count'])
-tkt_metric = col5.metric("System Tickets", st.session_state.stats['tickets_count'])
+# Create tabs for organized navigation
+tab_overview, tab_monitoring, tab_analytics, tab_settings = st.tabs(["📊 Overview", "📡 Real-Time Monitoring", "📈 Analytics", "⚙️ Settings"])
 
-st.markdown("---")
+with tab_overview:
+    st.header("Dashboard Overview")
+    st.info("Welcome to the Security Intelligence Dashboard. Use the tabs above to navigate through different sections.")
 
-# Main Content Area
-left_col, right_col = st.columns([2, 1])
+    # Metrics Section - Responsive
+    st.subheader("Key Metrics")
+    col1, col2, col3, col4, col5 = st.columns(5)
+    with col1:
+        total_metric = st.metric("Total Logs", st.session_state.stats['total'])
+    with col2:
+        anomaly_metric = st.metric("Anomalies Detected", st.session_state.stats['anomalies'], delta=f"{(st.session_state.stats['anomalies']/(st.session_state.stats['total']+1)*100):.1f}%", delta_color="inverse")
+    with col3:
+        fw_metric = st.metric("Firewall Events", st.session_state.stats['firewall_count'])
+    with col4:
+        net_metric = st.metric("Network Flows", st.session_state.stats['network_count'])
+    with col5:
+        tkt_metric = st.metric("System Tickets", st.session_state.stats['tickets_count'])
 
-with left_col:
-    st.subheader("📡 Real-Time Log Stream")
-    log_display = st.empty()
+    st.markdown("---")
+    st.subheader("Quick Actions")
+    if st.button("Start Live Monitoring Session", key="overview_start"):
+        st.info("Simulation mode activated. Switch to 'Real-Time Monitoring' tab for details.")
 
-with right_col:
-    st.subheader("🚨 Critical Alerts")
-    alert_display = st.empty()
+with tab_monitoring:
+    st.header("Real-Time Monitoring")
+
+    # Main Content Area - Responsive
+    left_col, right_col = st.columns([2, 1])
+
+    with left_col:
+        with st.expander("📡 Real-Time Log Stream", expanded=True):
+            st.markdown("**Latest logs from your security infrastructure**")
+            log_display = st.empty()
+
+    with right_col:
+        with st.expander("🚨 Critical Alerts", expanded=True):
+            st.markdown("**Anomalies detected in real-time**")
+            alert_display = st.empty()
 
 # Background Thread for Kafka Consumption
 def consume_kafka():
